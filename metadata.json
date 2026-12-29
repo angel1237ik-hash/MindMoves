@@ -1,0 +1,6 @@
+{
+  "name": "MindMoves",
+  "description": "Master Chess and Rubik's Cube step by step with interactive lessons, tactical puzzles, character-based chess opponents, move commentary, progressive hints, and a real 3D Rubik's Cube trainer.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

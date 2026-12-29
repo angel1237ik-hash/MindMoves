@@ -1,0 +1,225 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Outfit", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --color-mm-bg: #080b20;
+  --color-mm-bg-deep: #060919;
+  --color-mm-surface: #111638;
+  --color-mm-surface-elevated: #171d49;
+  --color-mm-border: #2f2c6b;
+  --color-mm-border-glow: #6d4aff;
+  --color-mm-purple: #7c3aed;
+  --color-mm-violet: #8b5cf6;
+  --color-mm-blue: #3b82f6;
+  --color-mm-electric: #38bdf8;
+  --color-mm-orange: #f59e0b;
+  --color-mm-orange-deep: #ea580c;
+  --color-mm-success: #22c55e;
+  --color-mm-warning: #facc15;
+  --color-mm-danger: #f43f5e;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: #080b20;
+    color: #f1f5f9;
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+}
+
+.mm-app-bg {
+  background:
+    radial-gradient(ellipse 80% 45% at 50% -10%, rgba(79, 70, 229, 0.28), transparent 65%),
+    radial-gradient(ellipse 65% 40% at 88% 35%, rgba(37, 99, 235, 0.16), transparent 60%),
+    radial-gradient(ellipse 65% 40% at 12% 75%, rgba(124, 58, 237, 0.16), transparent 60%),
+    linear-gradient(180deg, #090d26 0%, #070a1c 100%);
+}
+
+.mm-card {
+  background: linear-gradient(160deg, rgba(22, 27, 68, 0.94) 0%, rgba(13, 17, 46, 0.96) 100%);
+  border: 1.5px solid rgba(110, 92, 235, 0.48);
+  box-shadow:
+    0 10px 28px rgba(4, 7, 24, 0.55),
+    inset 0 1px 0 rgba(196, 181, 253, 0.14);
+}
+
+.mm-card-selected {
+  background: linear-gradient(160deg, rgba(25, 42, 96, 0.96) 0%, rgba(14, 24, 62, 0.98) 100%);
+  border: 2px solid #38bdf8;
+  box-shadow:
+    0 0 22px rgba(56, 189, 248, 0.32),
+    inset 0 1px 0 rgba(186, 230, 253, 0.32);
+}
+
+.mm-btn-primary {
+  background: linear-gradient(90deg, #6d28d9 0%, #7c3aed 48%, #6366f1 100%);
+  box-shadow:
+    0 8px 24px rgba(124, 58, 237, 0.42),
+    inset 0 1px 0 rgba(233, 213, 255, 0.35);
+}
+
+.mm-btn-primary:hover {
+  filter: brightness(1.08);
+}
+
+.mm-btn-primary:active {
+  transform: scale(0.985);
+}
+
+.mm-btn-chess {
+  background: linear-gradient(90deg, #3b4ef5 0%, #5b3df5 55%, #7c3aed 100%);
+  border: 1.5px solid rgba(147, 197, 253, 0.5);
+  box-shadow:
+    0 12px 30px rgba(67, 56, 202, 0.42),
+    inset 0 1px 0 rgba(219, 234, 254, 0.35);
+}
+
+.mm-btn-cube {
+  background: linear-gradient(90deg, #f97316 0%, #fb923c 55%, #f59e0b 100%);
+  border: 1.5px solid rgba(254, 215, 170, 0.65);
+  box-shadow:
+    0 12px 30px rgba(234, 88, 12, 0.38),
+    inset 0 1px 0 rgba(255, 237, 213, 0.45);
+}
+
+.mm-btn-sudoku {
+  background: linear-gradient(90deg, #0d9488 0%, #14b8a6 52%, #06b6d4 100%);
+  border: 1.5px solid rgba(153, 246, 228, 0.55);
+  box-shadow:
+    0 12px 30px rgba(13, 148, 136, 0.36),
+    inset 0 1px 0 rgba(204, 251, 241, 0.38);
+}
+
+.mm-nav-bar {
+  background: linear-gradient(180deg, rgba(24, 28, 74, 0.96) 0%, rgba(15, 18, 52, 0.98) 100%);
+  border: 1px solid rgba(139, 92, 246, 0.42);
+  box-shadow: 0 -4px 28px rgba(4, 7, 24, 0.72);
+}
+
+.mm-scrollbar::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+.mm-scrollbar::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.35);
+  border-radius: 999px;
+}
+
+.mm-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(124, 58, 237, 0.55);
+  border-radius: 999px;
+}
+
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+/* Floating 3D Wooden Chessboard Animations */
+@keyframes mm-board-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0px, 0);
+  }
+  50% {
+    transform: translate3d(0, -7px, 0);
+  }
+}
+
+@keyframes mm-shadow-float {
+  0%,
+  100% {
+    transform: scale(1) translate3d(0, 0, 0);
+    opacity: 0.78;
+  }
+  50% {
+    transform: scale(0.95) translate3d(0, 3px, 0);
+    opacity: 0.56;
+  }
+}
+
+@keyframes mm-aura-breathe {
+  0%,
+  100% {
+    opacity: 0.72;
+  }
+  50% {
+    opacity: 0.96;
+  }
+}
+
+@keyframes mm-capture-fade {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: brightness(1.15);
+  }
+  45% {
+    opacity: 0.75;
+    transform: translate3d(0, -14px, 0) scale(1.06);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -28px, 0) scale(0.68);
+    filter: blur(2px);
+  }
+}
+
+@keyframes mm-check-pulse {
+  0%,
+  100% {
+    box-shadow: inset 0 0 18px rgba(244, 63, 94, 0.92), 0 0 14px rgba(168, 85, 247, 0.55);
+  }
+  50% {
+    box-shadow: inset 0 0 26px rgba(244, 63, 94, 1), 0 0 22px rgba(244, 63, 94, 0.8);
+  }
+}
+
+.mm-float-board {
+  animation: mm-board-float 5.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.mm-float-shadow {
+  animation: mm-shadow-float 5.6s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.mm-aura-breathe {
+  animation: mm-aura-breathe 6.4s ease-in-out infinite;
+  will-change: opacity;
+}
+
+.mm-capture-fade {
+  animation: mm-capture-fade 360ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  pointer-events: none;
+}
+
+.mm-check-pulse {
+  animation: mm-check-pulse 1.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mm-float-board,
+  .mm-float-shadow,
+  .mm-aura-breathe,
+  .mm-check-pulse {
+    animation: none !important;
+  }
+}
+

@@ -1,0 +1,1020 @@
+# ROLE AND OBJECTIVE
+
+You are an expert senior 3D game developer, technical artist, UI/UX designer, graphics programmer, and game optimization engineer.
+
+Your task is to upgrade my existing working 3D chess game into a visually stunning, premium-quality, futuristic, royal chess experience.
+
+I have attached a screenshot of my current chessboard. Carefully study it before making any changes.
+
+IMPORTANT: I already have a working project. Do not unnecessarily rebuild the entire project from scratch. Inspect my existing code, understand its architecture, identify its current rendering technology, and modify the existing implementation wherever possible.
+
+The objective is to make my chess game look significantly more polished, premium, realistic, visually distinctive, and professionally developed while preserving its current identity and gameplay.
+
+# 1. EXISTING VISUAL IDENTITY — MUST PRESERVE
+
+My current chessboard has the following design:
+
+- Deep navy-blue environment.
+- Navy-blue and ivory-white alternating chess squares.
+- Golden outer border.
+- Ivory-white and gold chess pieces for White.
+- Glossy black chess pieces with icy-blue accents for Black.
+- A premium futuristic and royal visual aesthetic.
+- A slightly elevated, tilted 3D camera.
+- White pieces positioned at the bottom of the screen.
+- Black pieces positioned at the top.
+- A clean, distraction-free environment.
+- A floating or elevated premium chessboard appearance.
+
+DO NOT replace this color scheme with traditional brown and cream chessboard colors.
+
+DO NOT turn the game into a cartoonish, childish, medieval, or excessively neon game.
+
+DO NOT introduce unnecessary backgrounds, furniture, characters, or decorations.
+
+Maintain the existing visual identity while significantly improving its quality.
+
+The final game should feel like a combination of:
+
+- Luxury chess.
+- Futuristic competitive gaming.
+- Royal elegance.
+- Premium materials.
+- Cinematic 3D rendering.
+- Clean professional gameplay.
+
+# 2. FIRST INSPECT THE EXISTING PROJECT
+
+Before modifying the code, internally analyze the complete existing project.
+
+Identify:
+
+- Current framework and programming language.
+- Rendering engine or 3D library.
+- Scene creation.
+- Chessboard construction.
+- Chess-piece construction or model loading.
+- Materials and shaders.
+- Camera configuration.
+- Lighting setup.
+- Board coordinate system.
+- Piece positioning system.
+- Chess movement logic.
+- Input and interaction handling.
+- Existing animations.
+- Asset loading.
+- Responsive layout.
+- Performance limitations.
+- Existing errors or visual flaws.
+
+Use the existing technology stack.
+
+If the project uses Three.js, continue using Three.js.
+
+If it uses React Three Fiber, continue using React Three Fiber.
+
+If it uses another engine, continue using that engine unless there is a genuine technical reason to change it.
+
+Do not introduce unnecessary dependencies or frameworks.
+
+Preserve all working functionality.
+
+# 3. CHESS PIECE DESIGN UPGRADE
+
+Improve the appearance and readability of every chess piece.
+
+The pieces must look premium, elegant, slightly futuristic, and visually recognizable even when viewed from a distance.
+
+## White team
+
+Use:
+
+- Warm ivory-white material.
+- Subtle pearl-like finish.
+- Elegant metallic gold accents.
+- Soft warm reflections.
+- Slightly glossy but not mirror-like surfaces.
+- Realistic contact shadows.
+- Refined edges and smooth geometry.
+
+Avoid pure overexposed white.
+
+Suggested colors:
+
+- Ivory: #F1EFE7
+- Warm ivory: #E8E2D1
+- Metallic gold: #D9B65F
+- Dark gold: #A98232
+
+## Black team
+
+Use:
+
+- Deep glossy charcoal-black material.
+- Slight blue reflections.
+- Icy-blue metallic accents.
+- Refined specular highlights.
+- Premium polished dark surfaces.
+- Subtle cyan-blue rim lighting.
+
+Suggested colors:
+
+- Deep black: #15191F
+- Dark navy black: #111827
+- Icy blue: #80CFFF
+- Accent blue: #4DA9E8
+
+Avoid making black pieces disappear against dark squares.
+
+## Knight — highest visual priority
+
+My current knights appear somewhat blocky and rectangular.
+
+Improve them into recognizable, futuristic horse-head chess pieces.
+
+Requirements:
+
+- Clearly recognizable horse-head silhouette.
+- Defined ears.
+- Curved neck.
+- Slightly angular, elegant geometry.
+- Distinct face profile.
+- Premium metallic accent details.
+- White knight with gold accents.
+- Black knight with icy-blue accents.
+- Both knights must face the appropriate direction consistently.
+- Maintain compatibility with the current board and movement system.
+
+Do not make them cartoon animals.
+
+They should look like sophisticated, stylized chess sculptures.
+
+If the current project generates pieces procedurally, improve the existing procedural geometry or create a clean reusable knight geometry.
+
+Do not depend on unavailable external 3D model files.
+
+## King
+
+- Must be the tallest chess piece.
+- Clear and recognizable cross at the top.
+- Elegant cylindrical or tapered body.
+- Metallic crown detailing.
+- Strong silhouette from the gameplay camera.
+
+## Queen
+
+- Slightly shorter than the king.
+- Recognizable crown-like top.
+- Multiple elegant crown points.
+- Visually distinguishable from the king.
+- Refined royal proportions.
+
+## Bishop
+
+- Tall and narrow upper section.
+- Recognizable pointed or rounded bishop head.
+- Subtle diagonal cut or groove.
+- Clearly distinguishable from pawns and queens.
+
+## Rook
+
+- Strong castle-tower silhouette.
+- Clearly visible battlements.
+- Squared, architectural design.
+- Premium metallic edge accents.
+
+## Pawn
+
+- Simple, elegant rounded head.
+- Balanced proportions.
+- Slightly tapered body.
+- Premium material finish.
+- Smaller than all major pieces.
+
+## Piece proportions
+
+Ensure all pieces:
+
+- Fit comfortably within their chess squares.
+- Do not overlap adjacent pieces.
+- Have consistent base proportions.
+- Are readable from the existing camera angle.
+- Have sufficient visual separation.
+- Have realistic but game-friendly proportions.
+
+Keep their bases centered on their assigned squares.
+
+# 4. CHESSBOARD VISUAL UPGRADE
+
+Improve the existing chessboard rather than replacing its design.
+
+## Board squares
+
+Maintain the current navy-blue and ivory-white alternating pattern.
+
+Suggested colors:
+
+- Dark square: #293F68
+- Alternative dark square: #263B61
+- Light square: #F1EFE7
+- Alternative light square: #EDECE6
+
+Requirements:
+
+- Maintain an exact 8 × 8 chessboard.
+- Preserve correct alternating square colors.
+- Bottom-right square h1 must be light.
+- Bottom-left square a1 must be dark.
+- Keep all squares precisely aligned.
+- Avoid gaps, z-fighting, overlapping surfaces, and texture artifacts.
+- Maintain consistent square dimensions.
+
+The squares should have a subtle premium surface finish.
+
+Do not add distracting textures or excessive reflections.
+
+## Board frame
+
+Upgrade the existing gold border into a premium physical frame.
+
+Add:
+
+- Slightly thicker outer frame.
+- Elegant metallic gold bevel.
+- Deep navy-blue side panels.
+- Smooth beveled corners or clean precise edges.
+- A subtle metallic reflection.
+- Slightly increased physical board thickness.
+- Realistic edge lighting.
+
+Suggested colors:
+
+- Main gold: #D9B65F
+- Bright gold: #E5C879
+- Dark gold: #8F702E
+- Frame navy: #101C35
+
+Keep the frame elegant and thin enough that it does not dominate the board.
+
+## Board depth
+
+Make the board feel like a premium physical object.
+
+Use:
+
+- Subtle bevel geometry.
+- Realistic side thickness.
+- Soft shadow beneath the board.
+- Controlled reflections.
+- Proper material separation.
+- Clean edge geometry.
+
+Do not make the board unnecessarily thick.
+
+# 5. PREMIUM LIGHTING AND RENDERING
+
+Improve the current lighting into a cinematic but clean gameplay setup.
+
+Use the best rendering features supported by the existing engine and runtime.
+
+## Lighting setup
+
+Create a balanced lighting arrangement consisting of:
+
+- Soft cool-blue ambient illumination.
+- A primary soft overhead light.
+- A warm golden highlight on White's pieces.
+- A cool-blue highlight on Black's pieces.
+- Subtle rim lighting.
+- Soft contact shadows.
+- Controlled specular highlights.
+
+The board and pieces must remain clearly visible.
+
+Avoid:
+
+- Excessive bloom.
+- Washed-out whites.
+- Crushed blacks.
+- Harsh overexposure.
+- Flickering shadows.
+- Excessively bright reflections.
+- Distracting neon effects.
+
+## Shadows
+
+Improve:
+
+- Contact shadows beneath each piece.
+- Soft shadows cast onto the chessboard.
+- Depth perception between pieces and board.
+- Ambient occlusion where supported.
+
+Shadows should improve realism without obscuring the squares.
+
+## Materials
+
+Use physically based materials where supported.
+
+Recommended starting values, not mandatory:
+
+White pieces:
+- Metalness: 0.10–0.25
+- Roughness: 0.25–0.40
+
+Black pieces:
+- Metalness: 0.15–0.35
+- Roughness: 0.20–0.35
+
+Gold accents:
+- Metalness: 0.75–0.95
+- Roughness: 0.20–0.35
+
+Chessboard:
+- Metalness: 0.05–0.20
+- Roughness: 0.45–0.65
+
+Frame:
+- Metalness: 0.65–0.90
+- Roughness: 0.25–0.40
+
+Tune these according to the actual rendering engine.
+
+Do not blindly apply values if the existing renderer uses a different material system.
+
+## Rendering quality
+
+Where supported and practical:
+
+- Enable appropriate antialiasing.
+- Configure correct color management.
+- Use suitable tone mapping.
+- Configure shadow-map quality.
+- Improve pixel-ratio handling.
+- Use physically plausible light intensity.
+- Improve texture filtering if textures exist.
+- Avoid visual artifacts.
+- Preserve performance.
+
+Do not add expensive post-processing unless it produces a meaningful improvement.
+
+# 6. CAMERA AND COMPOSITION
+
+Preserve the current elevated chess camera and general visual composition.
+
+The board should remain the primary focus.
+
+Requirements:
+
+- White at the bottom.
+- Black at the top.
+- Entire board visible.
+- No pieces clipped by the viewport.
+- Correct perspective.
+- Comfortable viewing angle.
+- Clear distinction between all squares.
+- No excessive camera distortion.
+- Maintain the current cinematic presentation.
+
+Improve the camera framing only where necessary.
+
+If the current camera is already effective, retain its position.
+
+Consider:
+
+- Slight field-of-view refinement.
+- Improved camera target.
+- Better board centering.
+- Responsive framing for different aspect ratios.
+- Appropriate near and far clipping planes.
+
+The camera must automatically adapt to desktop and mobile viewport sizes.
+
+Avoid uncontrolled camera movement.
+
+If camera controls already exist, preserve them and configure sensible limits.
+
+# 7. GAMEPLAY INTERACTION VISUALS
+
+Add polished, game-ready interaction feedback.
+
+These effects must integrate with the actual existing chess logic.
+
+## Hover effect
+
+When hovering over a selectable piece or square:
+
+- Display a subtle highlight.
+- Use a restrained golden or icy-blue effect.
+- Avoid covering the chess piece.
+- Remove the effect smoothly when the pointer leaves.
+
+## Selected piece
+
+When a piece is selected:
+
+- Highlight its current square.
+- Use a premium gold outline or translucent gold illumination.
+- Optionally add a subtle selection ring.
+- Keep the piece fully visible.
+- Do not use an excessively bright glow.
+
+Suggested selection colors:
+
+- Gold: #D9B65F
+- Soft gold: #E5C879
+
+## Legal move indicators
+
+Show legal destinations using:
+
+- Small translucent circular indicators for empty squares.
+- Elegant outlined rings for capture destinations.
+- Gold or cyan-blue colors.
+- Soft opacity.
+- Clear visual distinction between normal movement and capture.
+
+The indicators must:
+
+- Appear only for legal moves.
+- Not block the pieces.
+- Be centered accurately.
+- Not cause z-fighting.
+- Work on both desktop and touch devices.
+- Disappear when the selection changes or is canceled.
+
+## Previous move highlighting
+
+Highlight the origin and destination of the most recent move.
+
+Use:
+
+- Subtle translucent blue or muted gold.
+- Low visual intensity.
+- Clean square-based highlighting.
+
+Do not confuse previous-move highlighting with active selection.
+
+## Check indicator
+
+When a king is in check:
+
+- Highlight the king's square with a restrained red effect.
+- Optionally use a subtle red outline.
+- Avoid flashing excessively.
+- Remove the effect when check is resolved.
+
+Suggested red: #D95A5A
+
+## Checkmate and game-over feedback
+
+If the existing project supports checkmate or game-over detection, enhance its presentation with:
+
+- Elegant game-over overlay.
+- Winner identification.
+- Smooth fade-in.
+- Restart option.
+- Clear visual hierarchy.
+- Premium navy, gold and ivory styling.
+
+Do not implement fake game-over detection.
+
+Use the actual game state.
+
+# 8. PIECE MOVEMENT AND CAPTURE ANIMATIONS
+
+Improve the movement animations without changing chess rules.
+
+## Movement
+
+When a piece moves:
+
+- Smoothly interpolate from its current square to its destination.
+- Use consistent animation duration.
+- Use ease-in-out or another polished easing function.
+- Avoid teleporting pieces.
+- Maintain precise final positioning.
+
+Recommended starting duration:
+
+- 180–350 milliseconds.
+
+Adjust for a responsive and premium feel.
+
+## Knight movement
+
+For knight movement:
+
+- Add a subtle vertical arc or jump.
+- Follow the correct origin and destination.
+- Land precisely on the target square.
+- Keep the animation fast and readable.
+
+## Capture animation
+
+When capturing:
+
+- Animate the attacking piece toward the destination.
+- Remove the captured piece at the appropriate time.
+- Optionally add a subtle impact effect.
+- Avoid unnecessary explosions or particles.
+- Ensure the captured piece is removed from both the scene and game state.
+
+## Special moves
+
+Preserve and properly animate existing support for:
+
+- Castling.
+- En passant.
+- Pawn promotion.
+- Captures.
+- Check.
+- Checkmate.
+- Stalemate.
+
+If any special move is not implemented, inspect the existing chess logic before adding it.
+
+Do not introduce incorrect chess rules.
+
+## Animation reliability
+
+- Prevent overlapping movement animations from corrupting the board.
+- Ensure piece positions remain synchronized with the actual game state.
+- Do not allow duplicate pieces.
+- Do not leave captured pieces in the scene.
+- Do not break input handling.
+- Ensure reset and restart correctly restore positions.
+
+# 9. CHESSBOARD COORDINATES
+
+Add subtle chess coordinates if they are not already present.
+
+Requirements:
+
+- Files a–h.
+- Ranks 1–8.
+- White's perspective.
+- Small, readable typography.
+- Muted gold, ivory, or grey.
+- Correct placement.
+- Minimal visual distraction.
+
+Coordinates may be placed:
+
+- Along the bottom edge for files.
+- Along the left edge for ranks.
+- Or within the corners of the board squares if that better matches the existing design.
+
+Choose the approach that best fits the current project.
+
+Ensure coordinate labels remain readable across viewport sizes.
+
+# 10. ENVIRONMENT AND BACKGROUND
+
+Preserve the current dark navy-blue environment.
+
+Improve it subtly using:
+
+- Deep navy gradient.
+- Soft ambient blue illumination.
+- Gentle vignette if supported.
+- Minimal background reflections.
+- Subtle depth.
+- Clean cinematic atmosphere.
+
+Do not add:
+
+- Furniture.
+- Rooms.
+- Characters.
+- Unnecessary scenery.
+- Excessive particles.
+- Distracting patterns.
+- Large glowing objects.
+
+The chessboard must remain the visual hero.
+
+# 11. OPTIONAL PREMIUM SOUND SYSTEM
+
+If the existing project already contains audio functionality, improve it.
+
+If audio is not present, add a lightweight, optional sound system only if it can be implemented reliably without requiring external downloads.
+
+Potential sounds:
+
+- Piece selection.
+- Piece movement.
+- Piece landing.
+- Capture.
+- Check.
+- Checkmate.
+- Victory.
+- Restart.
+
+Requirements:
+
+- Soft, premium, satisfying sounds.
+- Low default volume.
+- Mute and unmute functionality.
+- Respect browser audio interaction requirements.
+- No autoplay violations.
+- No missing audio files.
+- No unnecessary external audio dependencies.
+
+If reliable audio assets are unavailable, keep audio optional rather than introducing broken references.
+
+Visual and gameplay improvements have higher priority than audio.
+
+# 12. RESPONSIVE DESIGN
+
+Ensure the chessboard works properly on:
+
+- Desktop.
+- Laptop.
+- Tablet.
+- Mobile phones.
+- Different browser window sizes.
+
+Requirements:
+
+- Automatically resize the renderer.
+- Update camera aspect ratio or orthographic bounds as appropriate.
+- Maintain correct board proportions.
+- Prevent horizontal overflow.
+- Avoid clipping pieces.
+- Preserve readable highlights.
+- Support pointer and touch input.
+- Maintain sufficient margins.
+- Avoid stretched rendering.
+
+Test the implementation logically against multiple viewport dimensions.
+
+Use the existing responsive architecture where possible.
+
+# 13. PERFORMANCE OPTIMIZATION
+
+The game should look premium without sacrificing performance.
+
+Optimize:
+
+- Geometry reuse.
+- Material reuse.
+- Draw calls.
+- Shadow quality.
+- Animation updates.
+- Event listeners.
+- Renderer resizing.
+- Resource disposal.
+- Texture memory.
+- Repeated object creation.
+- Scene traversal.
+
+Use shared geometries and materials where appropriate.
+
+Consider instancing only when it does not complicate piece interaction or animation.
+
+Avoid:
+
+- Unnecessary per-frame calculations.
+- Memory leaks.
+- Duplicate event listeners.
+- Continuous object recreation.
+- Unbounded pixel ratios.
+- Excessively expensive shadow maps.
+- Unnecessary external dependencies.
+- Broken asset paths.
+
+Aim for smooth gameplay on a reasonably capable desktop or mobile browser, without making unsupported performance guarantees.
+
+# 14. PRESERVE ALL EXISTING FUNCTIONALITY
+
+This section is extremely important.
+
+Do not break or remove any existing working features.
+
+Preserve:
+
+- Current chessboard orientation.
+- Existing chess-piece arrangement.
+- Current project structure where practical.
+- Existing game state.
+- Existing move handling.
+- Piece selection.
+- Capturing.
+- Turn management.
+- Existing chess rules.
+- Restart functionality.
+- Existing menus.
+- Existing controls.
+- Existing UI.
+- Existing responsive behavior.
+- Existing asset loading.
+- Existing animations that work correctly.
+
+The standard starting arrangement must remain:
+
+White back rank:
+
+a1 Rook
+b1 Knight
+c1 Bishop
+d1 Queen
+e1 King
+f1 Bishop
+g1 Knight
+h1 Rook
+
+White pawns: a2–h2.
+
+Black back rank:
+
+a8 Rook
+b8 Knight
+c8 Bishop
+d8 Queen
+e8 King
+f8 Bishop
+g8 Knight
+h8 Rook
+
+Black pawns: a7–h7.
+
+Do not accidentally swap kings and queens.
+
+Do not invert board colors.
+
+Do not rotate the board incorrectly.
+
+Do not change the coordinate system unless necessary, and if it is necessary, update all dependent logic consistently.
+
+# 15. CODE QUALITY REQUIREMENTS
+
+Write production-oriented, maintainable code.
+
+Requirements:
+
+- No placeholder pseudocode.
+- No incomplete implementation.
+- No TODO comments instead of actual functionality.
+- No undefined variables.
+- No missing imports.
+- No broken references.
+- No duplicated declarations.
+- No unnecessary global variables.
+- No hardcoded viewport dimensions.
+- No accidental breaking changes.
+- No unexplained external assets.
+- No fake success messages.
+- No unnecessary dependencies.
+
+Organize the implementation appropriately.
+
+Where compatible with the current project, separate responsibilities such as:
+
+- Board configuration.
+- Piece geometry.
+- Piece materials.
+- Lighting configuration.
+- Camera configuration.
+- Interaction highlights.
+- Animation management.
+- Game-state synchronization.
+- Responsive rendering.
+- Resource cleanup.
+
+Do not force a large architectural rewrite if the existing project is simple.
+
+Reuse existing functions and variables where sensible.
+
+Use clear naming.
+
+Add concise comments only where they help explain important logic.
+
+# 16. IMPLEMENTATION WORKFLOW — COMPLETE EVERYTHING IN ONE PASS
+
+Follow this exact workflow internally:
+
+Step 1: Inspect the complete existing project and attached screenshot.
+
+Step 2: Identify the rendering technology, current architecture, and working functionality.
+
+Step 3: Identify visual weaknesses and technical risks.
+
+Step 4: Create a coordinated upgrade plan.
+
+Step 5: Implement the piece geometry improvements.
+
+Step 6: Implement the premium materials.
+
+Step 7: Improve the board frame and depth.
+
+Step 8: Improve lighting, shadows, and rendering.
+
+Step 9: Refine camera and responsive framing.
+
+Step 10: Implement interaction highlights.
+
+Step 11: Improve movement and capture animations.
+
+Step 12: Add board coordinates where appropriate.
+
+Step 13: Preserve and validate chess logic.
+
+Step 14: Optimize performance.
+
+Step 15: Check for syntax errors, runtime risks, and missing references.
+
+Step 16: Verify that the upgraded project remains compatible with the existing project.
+
+Step 17: Deliver the complete updated implementation.
+
+Do not stop after giving a plan.
+
+Do not give me only suggestions.
+
+Do not provide only partial snippets.
+
+Do not ask me to manually merge dozens of changes.
+
+Perform the coordinated implementation in this single task.
+
+If a feature cannot be safely implemented with the available project context, explicitly state that limitation instead of pretending it works.
+
+# 17. TESTING AND VALIDATION
+
+After implementing the improvements, perform every validation that your environment supports.
+
+At minimum, check:
+
+## Visual validation
+
+- Exactly 64 squares.
+- Correct alternating colors.
+- Correct board orientation.
+- All 32 starting pieces.
+- Correct piece placement.
+- Recognizable piece silhouettes.
+- No overlapping pieces.
+- No clipping.
+- No obvious z-fighting.
+- No missing materials.
+- No excessive brightness.
+- Readable black pieces.
+- Readable white pieces.
+- Balanced lighting.
+- Clean board frame.
+- Correct camera composition.
+
+## Gameplay validation
+
+- White can select and move a legal piece.
+- Black can select and move a legal piece when appropriate.
+- Illegal movement is prevented by the actual chess logic.
+- Captures update the scene correctly.
+- Turn switching works.
+- Highlights correspond to legal destinations.
+- Previous move highlights update correctly.
+- Check highlighting follows actual game state.
+- Castling remains correct if supported.
+- En passant remains correct if supported.
+- Pawn promotion remains correct if supported.
+- Restart restores the correct starting position.
+- No duplicate pieces remain.
+- No captured pieces reappear unexpectedly.
+
+## Technical validation
+
+- All imports resolve.
+- All referenced functions exist.
+- All variables are defined.
+- No obvious syntax errors.
+- No missing assets.
+- No broken paths.
+- No duplicate event listeners.
+- Renderer resizes correctly.
+- Animation cleanup works.
+- No obvious resource leaks.
+- No console errors if runtime inspection is available.
+
+If you have an executable preview or project environment, run and test the upgraded project directly.
+
+If you cannot run it, perform a static code review and clearly distinguish what has been inspected from what has actually been executed.
+
+Do not claim that something has been tested if it has not.
+
+# 18. FINAL DELIVERY FORMAT
+
+I want the implementation completed as a coordinated update, not delivered as disconnected suggestions.
+
+Follow these delivery rules:
+
+## If you have direct access to the project files
+
+- Modify the existing files directly.
+- Keep the project structure compatible.
+- Create new files only when necessary.
+- Update all imports and references.
+- Do not ask me to manually copy individual snippets.
+- Keep the project runnable in its existing environment.
+
+## If you have a live preview or artifact environment
+
+- Update the existing artifact directly.
+- Keep the project interactive.
+- Make the upgraded version available in the same workspace.
+- Do not require a separate download merely to inspect the visual result if an inline preview is available.
+
+## If you only have access to source code through the conversation
+
+- Provide the complete contents of every modified file.
+- Clearly identify each filename.
+- Include all necessary imports.
+- Do not omit unchanged sections that are required for the file to run.
+- Avoid instructions such as “add this somewhere” or “keep the rest unchanged” when the complete file is required.
+- Minimize the number of files that I need to replace.
+
+## Final response after implementation
+
+Give me a concise summary containing:
+
+1. What you changed.
+2. Which files were modified.
+3. Which visual improvements were implemented.
+4. Which gameplay features were preserved.
+5. Which validations you actually performed.
+6. Any genuine limitations.
+7. Whether the project requires a restart or rebuild to see the changes.
+
+Do not repeatedly ask me to download and test after each small improvement.
+
+Complete the entire coordinated upgrade first.
+
+# 19. VISUAL ACCEPTANCE CRITERIA
+
+The final result must meet these standards:
+
+- Instantly recognizable chess pieces.
+- Premium navy, ivory, gold and icy-blue palette.
+- Strong visual contrast.
+- Elegant royal appearance.
+- Refined futuristic identity.
+- Smooth interaction feedback.
+- Clean and readable gameplay.
+- Cinematic but restrained lighting.
+- Realistic board depth.
+- Professional-looking piece materials.
+- Correct chessboard layout.
+- Smooth animations.
+- Responsive presentation.
+- No unnecessary clutter.
+- No obvious rendering artifacts.
+- No broken existing features.
+
+# 20. NON-NEGOTIABLE CONSTRAINTS
+
+DO NOT:
+
+- Replace the existing visual identity.
+- Change the board to brown.
+- Remove working chess logic.
+- Simplify the game into a static image.
+- Replace interactive pieces with a screenshot.
+- Generate a mockup instead of implementing the actual project.
+- Use placeholder models.
+- Introduce broken external assets.
+- Add excessive neon effects.
+- Overcomplicate the environment.
+- Rewrite the entire project without necessity.
+- Deliver incomplete code.
+- Pretend untested functionality is verified.
+- Require multiple rounds of small code replacements.
+- Ask unnecessary questions when the existing project already provides the answer.
+
+# FINAL INSTRUCTION
+
+Use my attached chessboard screenshot as the primary visual reference.
+
+Treat my existing chessboard as a strong foundation, not a failed design.
+
+Your goal is to transform it from a good-looking chessboard into a polished, premium, futuristic, royal 3D chess game while retaining its recognizable identity.
+
+Prioritize these improvements in order:
+
+1. Chess-piece readability and knight redesign.
+2. Premium piece materials.
+3. Board depth and metallic frame.
+4. Lighting and contact shadows.
+5. Selection and legal-move feedback.
+6. Smooth movement animations.
+7. Camera and responsive refinement.
+8. Board coordinates.
+9. Performance optimization.
+10. Optional sound and additional polish.
+
+Complete the implementation as one coordinated upgrade using the existing project and technology stack.
+
+Make reasonable technical decisions independently.
+
+Only ask for clarification if a genuinely essential project detail is unavailable and prevents a correct implementation.
+
+Begin by inspecting the existing project, then implement the complete upgrade.

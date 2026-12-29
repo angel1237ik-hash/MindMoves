@@ -1,0 +1,505 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidRoomCode(code) {
+      return code is string && code.size() == 6 && code.matches('^[A-HJ-NP-Z2-9]{6}$');
+    }
+
+    function isValidSquare(sq) {
+      return sq is string && sq.size() == 2 && sq.matches('^[a-h][1-8]$');
+    }
+
+    function isValidAvatar(url) {
+      return url is string && url.size() <= 240 && (
+        url == '' ||
+        url.matches('^/src/assets/images/[a-zA-Z0-9_\\-]+\\.(jpg|jpeg|png|webp)$') ||
+        url.matches('^https://[a-zA-Z0-9.\\-/:%_=?&+]+$')
+      );
+    }
+
+    function isValidTimeControl(id, base, inc) {
+      return (id + ':' + string(base) + ':' + string(inc)) in [
+        '3+0:180:0',
+        '3+2:180:2',
+        '5+0:300:0',
+        '5+3:300:3',
+        '10+0:600:0',
+        'unlimited:0:0'
+      ];
+    }
+
+    function roomPath(roomId) {
+      return /databases/$(database)/documents/chessRooms/$(roomId);
+    }
+
+    function presencePath(roomId, uid) {
+      return /databases/$(database)/documents/chessRooms/$(roomId)/presence/$(uid);
+    }
+
+    function isRoomMemberData(data, uid) {
+      return data.creatorUid == uid ||
+             data.whiteUid == uid ||
+             data.blackUid == uid;
+    }
+
+    function seatOf(data, uid) {
+      return data.whiteUid == uid ? 'w' : (data.blackUid == uid ? 'b' : '');
+    }
+
+    function oppositeColor(c) {
+      return c == 'w' ? 'b' : 'w';
+    }
+
+    function activeRemainingMs(data) {
+      return data.turn == 'w' ? data.whiteMs : data.blackMs;
+    }
+
+    // Strict schema blueprint for ChessRoom (no resource/diff references!)
+    // Optimized to stay far under Firestore's 1,000-expression limit per request:
+    // - `data.size() == 33 && data.keys().hasOnly([...33])` is mathematically equivalent
+    //   to `hasAll([...33]) && hasOnly([...33])` on unique map keys while cutting list checks in half.
+    // - `maxMs` is bound once via `let` instead of recomputing per clock field.
+    function isValidChessRoom(data) {
+      let maxMs = data.baseSeconds == 0
+        ? 0
+        : (data.baseSeconds * 1000) + (data.ply * data.incrementSeconds * 1000) + 5000;
+      return data.size() == 33 &&
+        data.keys().hasOnly([
+          'roomCode', 'creatorUid', 'preferredColor',
+          'whiteUid', 'blackUid', 'whiteName', 'blackName', 'whiteAvatar', 'blackAvatar',
+          'status', 'timeControlId', 'baseSeconds', 'incrementSeconds',
+          'fen', 'turn', 'ply', 'whiteMs', 'blackMs', 'turnStartedAt',
+          'lastMoveFrom', 'lastMoveTo', 'lastMoveSan', 'lastMoveUci', 'lastMoveBy',
+          'isCheck', 'isCheckmate', 'winner', 'endReason', 'drawOfferBy',
+          'hintsAllowed', 'expiresAt', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidRoomCode(data.roomCode) &&
+        isValidId(data.creatorUid) &&
+        data.preferredColor in ['w', 'b', 'auto'] &&
+        data.whiteUid is string && data.whiteUid.size() <= 128 &&
+        data.blackUid is string && data.blackUid.size() <= 128 &&
+        data.whiteName is string && data.whiteName.size() <= 24 &&
+        data.blackName is string && data.blackName.size() <= 24 &&
+        isValidAvatar(data.whiteAvatar) &&
+        isValidAvatar(data.blackAvatar) &&
+        data.status in ['waiting', 'active', 'finished', 'abandoned'] &&
+        data.timeControlId is string &&
+        data.baseSeconds is int &&
+        data.incrementSeconds is int &&
+        isValidTimeControl(data.timeControlId, data.baseSeconds, data.incrementSeconds) &&
+        data.fen is string && data.fen.size() >= 15 && data.fen.size() <= 120 &&
+        data.turn in ['w', 'b'] &&
+        data.ply is int && data.ply >= 0 && data.ply <= 1500 &&
+        data.whiteMs is int && data.whiteMs >= 0 && data.whiteMs <= maxMs &&
+        data.blackMs is int && data.blackMs >= 0 && data.blackMs <= maxMs &&
+        data.turnStartedAt is timestamp &&
+        data.lastMoveFrom is string && data.lastMoveFrom.size() <= 2 &&
+        data.lastMoveTo is string && data.lastMoveTo.size() <= 2 &&
+        data.lastMoveSan is string && data.lastMoveSan.size() <= 12 &&
+        data.lastMoveUci is string && data.lastMoveUci.size() <= 5 &&
+        data.lastMoveBy is string && data.lastMoveBy.size() <= 128 &&
+        data.isCheck is bool &&
+        data.isCheckmate is bool &&
+        data.winner in ['w', 'b', 'draw', ''] &&
+        data.endReason is string && data.endReason.size() <= 80 &&
+        data.drawOfferBy in ['w', 'b', ''] &&
+        data.hintsAllowed is bool &&
+        data.expiresAt is timestamp &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // Strict schema blueprint for ChessMove (17 exact keys)
+    function isValidChessMove(data, uid) {
+      return data.size() == 17 &&
+        data.keys().hasOnly([
+          'ply', 'moveNumber', 'color', 'playerUid', 'playerName',
+          'san', 'from', 'to', 'promotion', 'uci',
+          'fenBefore', 'fenAfter', 'captured', 'isCheck', 'isCheckmate',
+          'clockAfterMs', 'createdAt'
+        ]) &&
+        data.ply is int && data.ply >= 1 && data.ply <= 1500 &&
+        data.moveNumber is int && data.moveNumber >= 1 && data.moveNumber <= 750 &&
+        data.color in ['w', 'b'] &&
+        data.playerUid is string && data.playerUid == uid && data.playerUid.size() <= 128 &&
+        data.playerName is string && data.playerName.size() >= 1 && data.playerName.size() <= 24 &&
+        data.san is string && data.san.size() >= 1 && data.san.size() <= 12 &&
+        isValidSquare(data.from) &&
+        isValidSquare(data.to) &&
+        data.promotion is string && data.promotion.size() <= 1 &&
+        data.uci is string && data.uci.size() >= 4 && data.uci.size() <= 5 &&
+        data.fenBefore is string && data.fenBefore.size() >= 15 && data.fenBefore.size() <= 120 &&
+        data.fenAfter is string && data.fenAfter.size() >= 15 && data.fenAfter.size() <= 120 &&
+        data.captured is string && data.captured.size() <= 1 &&
+        data.isCheck is bool &&
+        data.isCheckmate is bool &&
+        data.clockAfterMs is int && data.clockAfterMs >= 0 &&
+        data.createdAt is timestamp;
+    }
+
+    // Strict schema blueprint for RoomPresence (4 exact keys)
+    function isValidPresence(data, uid) {
+      return data.size() == 4 &&
+             data.keys().hasOnly(['uid', 'seat', 'online', 'lastSeen']) &&
+             data.uid is string && data.uid == uid && data.uid.size() <= 128 &&
+             data.seat in ['w', 'b'] &&
+             data.online is bool &&
+             data.lastSeen is timestamp;
+    }
+
+    // Strict schema blueprint for UserRoomRef (5 exact keys)
+    function isValidUserRoomRef(data) {
+      return data.size() == 5 &&
+             data.keys().hasOnly(['roomCode', 'seat', 'opponentName', 'status', 'updatedAt']) &&
+             isValidRoomCode(data.roomCode) &&
+             data.seat in ['w', 'b', 'pending'] &&
+             data.opponentName is string && data.opponentName.size() <= 24 &&
+             data.status in ['waiting', 'active', 'finished', 'abandoned'] &&
+             data.updatedAt is timestamp;
+    }
+
+    // Action helpers for /chessRooms/{roomId}
+    function immutableRoomCoreUnchanged(ext, inc) {
+      return inc.roomCode == ext.roomCode &&
+             inc.creatorUid == ext.creatorUid &&
+             inc.preferredColor == ext.preferredColor &&
+             inc.timeControlId == ext.timeControlId &&
+             inc.baseSeconds == ext.baseSeconds &&
+             inc.incrementSeconds == ext.incrementSeconds &&
+             inc.hintsAllowed == ext.hintsAllowed &&
+             inc.expiresAt == ext.expiresAt &&
+             inc.createdAt == ext.createdAt;
+    }
+
+    function isJoinAction(ext, inc, uid) {
+      return ext.status == 'waiting' &&
+             request.time < ext.expiresAt &&
+             !isRoomMemberData(ext, uid) &&
+             inc.status == 'active' &&
+             inc.turnStartedAt == request.time &&
+             inc.updatedAt == request.time &&
+             inc.ply == 0 &&
+             (
+               (ext.whiteUid == '' && ext.blackUid != '' &&
+                inc.whiteUid == uid &&
+                inc.blackUid == ext.blackUid &&
+                inc.blackName == ext.blackName &&
+                inc.blackAvatar == ext.blackAvatar &&
+                inc.whiteName.size() >= 1) ||
+               (ext.blackUid == '' && ext.whiteUid != '' &&
+                inc.blackUid == uid &&
+                inc.whiteUid == ext.whiteUid &&
+                inc.whiteName == ext.whiteName &&
+                inc.whiteAvatar == ext.whiteAvatar &&
+                inc.blackName.size() >= 1)
+             ) &&
+             inc.diff(ext).affectedKeys().hasOnly([
+               'whiteUid', 'blackUid', 'whiteName', 'blackName',
+               'whiteAvatar', 'blackAvatar', 'status', 'turnStartedAt', 'updatedAt'
+             ]);
+    }
+
+    function isMoveAction(ext, inc, uid) {
+      let seat = seatOf(ext, uid);
+      return ext.status == 'active' &&
+             seat != '' &&
+             seat == ext.turn &&
+             inc.ply == ext.ply + 1 &&
+             inc.turn == oppositeColor(ext.turn) &&
+             inc.lastMoveBy == uid &&
+             inc.lastMoveFrom.size() == 2 &&
+             inc.lastMoveTo.size() == 2 &&
+             inc.lastMoveSan.size() >= 1 &&
+             inc.lastMoveUci.size() >= 4 &&
+             inc.turnStartedAt == request.time &&
+             inc.updatedAt == request.time &&
+             inc.drawOfferBy == '' &&
+             (ext.baseSeconds == 0
+               ? (inc.whiteMs == 0 && inc.blackMs == 0)
+               : (seat == 'w'
+                   ? (inc.blackMs == ext.blackMs && inc.whiteMs <= ext.whiteMs + ext.incrementSeconds * 1000)
+                   : (inc.whiteMs == ext.whiteMs && inc.blackMs <= ext.blackMs + ext.incrementSeconds * 1000))) &&
+             inc.status in ['active', 'finished'] &&
+             (inc.status == 'active'
+               ? (inc.winner == '' && inc.endReason == '')
+               : (inc.winner in [seat, 'draw'] && inc.endReason.size() >= 1)) &&
+             inc.diff(ext).affectedKeys().hasOnly([
+               'fen', 'turn', 'ply', 'whiteMs', 'blackMs', 'turnStartedAt',
+               'lastMoveFrom', 'lastMoveTo', 'lastMoveSan', 'lastMoveUci', 'lastMoveBy',
+               'isCheck', 'isCheckmate', 'status', 'winner', 'endReason', 'drawOfferBy', 'updatedAt'
+             ]);
+    }
+
+    function isOfferDrawAction(ext, inc, uid) {
+      let seat = seatOf(ext, uid);
+      return ext.status == 'active' &&
+             seat != '' &&
+             ext.drawOfferBy == '' &&
+             inc.drawOfferBy == seat &&
+             inc.updatedAt == request.time &&
+             inc.diff(ext).affectedKeys().hasOnly(['drawOfferBy', 'updatedAt']);
+    }
+
+    function isDeclineDrawAction(ext, inc, uid) {
+      let seat = seatOf(ext, uid);
+      return ext.status == 'active' &&
+             seat != '' &&
+             ext.drawOfferBy in ['w', 'b'] &&
+             ext.drawOfferBy != seat &&
+             inc.drawOfferBy == '' &&
+             inc.updatedAt == request.time &&
+             inc.diff(ext).affectedKeys().hasOnly(['drawOfferBy', 'updatedAt']);
+    }
+
+    function isAcceptDrawAction(ext, inc, uid) {
+      let seat = seatOf(ext, uid);
+      return ext.status == 'active' &&
+             seat != '' &&
+             ext.drawOfferBy in ['w', 'b'] &&
+             ext.drawOfferBy != seat &&
+             inc.status == 'finished' &&
+             inc.winner == 'draw' &&
+             inc.endReason == 'Draw by Agreement' &&
+             inc.drawOfferBy == '' &&
+             inc.updatedAt == request.time &&
+             inc.diff(ext).affectedKeys().hasOnly(['status', 'winner', 'endReason', 'drawOfferBy', 'updatedAt']);
+    }
+
+    function isResignAction(ext, inc, uid) {
+      let seat = seatOf(ext, uid);
+      return ext.status == 'active' &&
+             seat != '' &&
+             inc.status == 'finished' &&
+             inc.winner == oppositeColor(seat) &&
+             inc.endReason.size() >= 1 &&
+             inc.drawOfferBy == '' &&
+             inc.updatedAt == request.time &&
+             inc.diff(ext).affectedKeys().hasOnly(['status', 'winner', 'endReason', 'drawOfferBy', 'updatedAt']);
+    }
+
+    function isClaimTimeoutAction(ext, inc, uid) {
+      let seat = seatOf(ext, uid);
+      return ext.status == 'active' &&
+             seat != '' &&
+             ext.baseSeconds > 0 &&
+             request.time >= ext.turnStartedAt + duration.value(activeRemainingMs(ext), 'ms') &&
+             inc.status == 'finished' &&
+             inc.winner == oppositeColor(ext.turn) &&
+             inc.endReason == 'Time Expired' &&
+             inc.drawOfferBy == '' &&
+             (ext.turn == 'w' ? inc.whiteMs == 0 : inc.blackMs == 0) &&
+             inc.updatedAt == request.time &&
+             inc.diff(ext).affectedKeys().hasOnly(['status', 'winner', 'endReason', 'drawOfferBy', 'whiteMs', 'blackMs', 'updatedAt']);
+    }
+
+    function isOpponentInactiveForAbandonment(roomId, ext, oppUid) {
+      let oppPath = presencePath(roomId, oppUid);
+      return (
+        exists(oppPath) &&
+        request.time >= get(oppPath).data.lastSeen + duration.value(90, 's')
+      ) || (
+        !exists(oppPath) &&
+        request.time >= ext.turnStartedAt + duration.value(90, 's')
+      );
+    }
+
+    function isClaimAbandonmentAction(roomId, ext, inc, uid) {
+      let seat = seatOf(ext, uid);
+      let oppUid = ext.whiteUid == uid ? ext.blackUid : ext.whiteUid;
+      return ext.status == 'active' &&
+             seat != '' &&
+             oppUid.size() >= 1 &&
+             isOpponentInactiveForAbandonment(roomId, ext, oppUid) &&
+             inc.status == 'finished' &&
+             inc.winner == seat &&
+             inc.endReason == 'Opponent Disconnected' &&
+             inc.drawOfferBy == '' &&
+             inc.updatedAt == request.time &&
+             inc.diff(ext).affectedKeys().hasOnly(['status', 'winner', 'endReason', 'drawOfferBy', 'updatedAt']);
+    }
+
+    function isCancelWaitingAction(ext, inc, uid) {
+      return ext.status == 'waiting' &&
+             ext.creatorUid == uid &&
+             inc.status == 'abandoned' &&
+             inc.endReason == 'Room Cancelled' &&
+             inc.updatedAt == request.time &&
+             inc.diff(ext).affectedKeys().hasOnly(['status', 'endReason', 'updatedAt']);
+    }
+
+    function canCreateChessRoom(roomId) {
+      let inc = request.resource.data;
+      let uid = request.auth.uid;
+      return isValidRoomCode(roomId) &&
+             isValidChessRoom(inc) &&
+             inc.roomCode == roomId &&
+             inc.creatorUid == uid &&
+             inc.status == 'waiting' &&
+             inc.ply == 0 &&
+             inc.turn == 'w' &&
+             inc.fen == 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1' &&
+             inc.whiteMs == inc.baseSeconds * 1000 &&
+             inc.blackMs == inc.baseSeconds * 1000 &&
+             inc.winner == '' &&
+             inc.endReason == '' &&
+             inc.drawOfferBy == '' &&
+             inc.lastMoveFrom == '' &&
+             inc.lastMoveTo == '' &&
+             inc.lastMoveSan == '' &&
+             inc.lastMoveUci == '' &&
+             inc.lastMoveBy == '' &&
+             inc.isCheck == false &&
+             inc.isCheckmate == false &&
+             inc.turnStartedAt == request.time &&
+             inc.createdAt == request.time &&
+             inc.updatedAt == request.time &&
+             inc.expiresAt > request.time &&
+             inc.expiresAt <= request.time + duration.value(2, 'd') &&
+             (
+               (inc.whiteUid == uid && inc.blackUid == '' && inc.whiteName.size() >= 1) ||
+               (inc.blackUid == uid && inc.whiteUid == '' && inc.blackName.size() >= 1)
+             );
+    }
+
+    function canUpdateChessRoom(roomId) {
+      let inc = request.resource.data;
+      let ext = resource.data;
+      let uid = request.auth.uid;
+      return isValidRoomCode(roomId) &&
+             ext.status in ['waiting', 'active'] &&
+             isValidChessRoom(inc) &&
+             immutableRoomCoreUnchanged(ext, inc) && (
+               isMoveAction(ext, inc, uid) ||
+               isJoinAction(ext, inc, uid) ||
+               isOfferDrawAction(ext, inc, uid) ||
+               isDeclineDrawAction(ext, inc, uid) ||
+               isAcceptDrawAction(ext, inc, uid) ||
+               isResignAction(ext, inc, uid) ||
+               isClaimTimeoutAction(ext, inc, uid) ||
+               isClaimAbandonmentAction(roomId, ext, inc, uid) ||
+               isCancelWaitingAction(ext, inc, uid)
+             );
+    }
+
+    // Compare move fields against parent room's post-update snapshot (only called after existsAfter passes).
+    // Note: parent room's `allow update` rule already enforces before.status == 'active', turn ownership,
+    // monotonic ply (+1), opposite turn flip, and lastMoveBy == request.auth.uid in the same transaction.
+    function moveAfterMatchesRoom(after, data, uid) {
+      let seat = seatOf(after, uid);
+      return after.status in ['active', 'finished'] &&
+             seat != '' &&
+             seat == data.color &&
+             after.turn == oppositeColor(data.color) &&
+             after.ply == data.ply &&
+             after.lastMoveBy == uid &&
+             after.lastMoveFrom == data.from &&
+             after.lastMoveTo == data.to &&
+             after.lastMoveSan == data.san &&
+             after.lastMoveUci == data.uci &&
+             after.fen == data.fenAfter;
+    }
+
+    function canCreateChessMove(roomId, moveId) {
+      let inc = request.resource.data;
+      let uid = request.auth.uid;
+      let targetRoomPath = roomPath(roomId);
+      return isValidRoomCode(roomId) &&
+             isValidId(moveId) &&
+             isValidChessMove(inc, uid) &&
+             moveId == string(inc.ply) &&
+             inc.createdAt == request.time &&
+             existsAfter(targetRoomPath) &&
+             moveAfterMatchesRoom(getAfter(targetRoomPath).data, inc, uid);
+    }
+
+    function matchesPresenceSeat(roomId, claimedSeat, uid) {
+      let seat = seatOf(getAfter(roomPath(roomId)).data, uid);
+      return seat != '' && claimedSeat == seat;
+    }
+
+    // /chessRooms/{roomId}
+    match /chessRooms/{roomId} {
+      // Never allow listing/scraping private rooms
+      allow list: if false;
+
+      // Single-room lookup allowed for non-existent code checks, seated/creator members,
+      // or waiting rooms looked up by exact private room code
+      allow get: if isSignedIn() && isValidRoomCode(roomId) && (
+        resource == null ||
+        isRoomMemberData(resource.data, request.auth.uid) ||
+        resource.data.status == 'waiting'
+      );
+
+      allow create: if isSignedIn() && canCreateChessRoom(roomId);
+
+      // Terminal state lock + validation blueprint + strict action branches
+      allow update: if isSignedIn() && canUpdateChessRoom(roomId);
+
+      allow delete: if false;
+
+      // Immutable move history subcollection
+      match /moves/{moveId} {
+        allow get: if isSignedIn() && isValidRoomCode(roomId) && isValidId(moveId) &&
+                      isRoomMemberData(get(roomPath(roomId)).data, request.auth.uid);
+
+        allow list: if isSignedIn() && isValidRoomCode(roomId) &&
+                       isRoomMemberData(get(roomPath(roomId)).data, request.auth.uid);
+
+        allow create: if isSignedIn() && canCreateChessMove(roomId, moveId);
+
+        allow update, delete: if false;
+      }
+
+      // Per-player live presence heartbeats
+      match /presence/{uid} {
+        allow get: if isSignedIn() && isValidRoomCode(roomId) && isValidId(uid) &&
+                      isRoomMemberData(get(roomPath(roomId)).data, request.auth.uid);
+
+        allow list: if isSignedIn() && isValidRoomCode(roomId) &&
+                       isRoomMemberData(get(roomPath(roomId)).data, request.auth.uid);
+
+        allow create, update: if isOwner(uid) &&
+                                 isValidRoomCode(roomId) &&
+                                 isValidId(uid) &&
+                                 isValidPresence(request.resource.data, uid) &&
+                                 request.resource.data.lastSeen == request.time &&
+                                 matchesPresenceSeat(roomId, request.resource.data.seat, uid);
+
+        allow delete: if false;
+      }
+    }
+
+    // Owner-only private room index for fast reconnection across reloads
+    match /users/{uid}/rooms/{roomId} {
+      allow get: if isOwner(uid) && isValidId(uid) && isValidRoomCode(roomId);
+      allow list: if isOwner(uid) && isValidId(uid);
+      allow create, update: if isOwner(uid) &&
+                               isValidId(uid) &&
+                               isValidRoomCode(roomId) &&
+                               isValidUserRoomRef(request.resource.data) &&
+                               request.resource.data.roomCode == roomId &&
+                               request.resource.data.updatedAt == request.time &&
+                               existsAfter(roomPath(roomId));
+      allow delete: if isOwner(uid) && isValidId(uid) && isValidRoomCode(roomId);
+    }
+  }
+}

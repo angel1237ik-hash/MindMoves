@@ -1,0 +1,282 @@
+{
+  "entities": {
+    "ChessRoom": {
+      "title": "ChessRoom",
+      "description": "Single authoritative state document for a private two-player online chess match.",
+      "type": "object",
+      "properties": {
+        "roomCode": {
+          "type": "string",
+          "description": "Unique 6-character uppercase invitation code.",
+          "minLength": 6,
+          "maxLength": 6,
+          "pattern": "^[A-HJ-NP-Z2-9]{6}$"
+        },
+        "creatorUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the room creator.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "preferredColor": {
+          "type": "string",
+          "description": "Creator's requested color before opponent joins.",
+          "enum": ["w", "b", "auto"]
+        },
+        "whiteUid": {
+          "type": "string",
+          "description": "UID assigned to the White seat, or empty string if vacant.",
+          "maxLength": 128
+        },
+        "blackUid": {
+          "type": "string",
+          "description": "UID assigned to the Black seat, or empty string if vacant.",
+          "maxLength": 128
+        },
+        "whiteName": {
+          "type": "string",
+          "description": "Display name for White.",
+          "maxLength": 24
+        },
+        "blackName": {
+          "type": "string",
+          "description": "Display name for Black.",
+          "maxLength": 24
+        },
+        "whiteAvatar": {
+          "type": "string",
+          "description": "Avatar path or HTTPS URL for White.",
+          "maxLength": 240
+        },
+        "blackAvatar": {
+          "type": "string",
+          "description": "Avatar path or HTTPS URL for Black.",
+          "maxLength": 240
+        },
+        "status": {
+          "type": "string",
+          "description": "Match lifecycle status.",
+          "enum": ["waiting", "active", "finished", "abandoned"]
+        },
+        "timeControlId": {
+          "type": "string",
+          "description": "Selected time control preset.",
+          "enum": ["3+0", "3+2", "5+0", "5+3", "10+0", "unlimited"]
+        },
+        "baseSeconds": {
+          "type": "integer",
+          "description": "Starting clock time in seconds (0 for unlimited)."
+        },
+        "incrementSeconds": {
+          "type": "integer",
+          "description": "Per-move increment in seconds."
+        },
+        "fen": {
+          "type": "string",
+          "description": "Current authoritative FEN string.",
+          "minLength": 15,
+          "maxLength": 120
+        },
+        "turn": {
+          "type": "string",
+          "description": "Active color to move.",
+          "enum": ["w", "b"]
+        },
+        "ply": {
+          "type": "integer",
+          "description": "Monotonic half-move counter starting at 0."
+        },
+        "whiteMs": {
+          "type": "integer",
+          "description": "Remaining White clock milliseconds at turnStartedAt."
+        },
+        "blackMs": {
+          "type": "integer",
+          "description": "Remaining Black clock milliseconds at turnStartedAt."
+        },
+        "turnStartedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the current turn started."
+        },
+        "lastMoveFrom": {
+          "type": "string",
+          "maxLength": 2
+        },
+        "lastMoveTo": {
+          "type": "string",
+          "maxLength": 2
+        },
+        "lastMoveSan": {
+          "type": "string",
+          "maxLength": 12
+        },
+        "lastMoveUci": {
+          "type": "string",
+          "maxLength": 5
+        },
+        "lastMoveBy": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "isCheck": {
+          "type": "boolean"
+        },
+        "isCheckmate": {
+          "type": "boolean"
+        },
+        "winner": {
+          "type": "string",
+          "enum": ["w", "b", "draw", ""]
+        },
+        "endReason": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "drawOfferBy": {
+          "type": "string",
+          "enum": ["w", "b", ""]
+        },
+        "hintsAllowed": {
+          "type": "boolean",
+          "description": "Whether private on-device Stockfish hints are allowed."
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Expiration timestamp for abandoned waiting rooms."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "roomCode",
+        "creatorUid",
+        "preferredColor",
+        "whiteUid",
+        "blackUid",
+        "whiteName",
+        "blackName",
+        "whiteAvatar",
+        "blackAvatar",
+        "status",
+        "timeControlId",
+        "baseSeconds",
+        "incrementSeconds",
+        "fen",
+        "turn",
+        "ply",
+        "whiteMs",
+        "blackMs",
+        "turnStartedAt",
+        "lastMoveFrom",
+        "lastMoveTo",
+        "lastMoveSan",
+        "lastMoveUci",
+        "lastMoveBy",
+        "isCheck",
+        "isCheckmate",
+        "winner",
+        "endReason",
+        "drawOfferBy",
+        "hintsAllowed",
+        "expiresAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChessMove": {
+      "title": "ChessMove",
+      "description": "Immutable per-ply move record synced atomically with its parent ChessRoom.",
+      "type": "object",
+      "properties": {
+        "ply": { "type": "integer" },
+        "moveNumber": { "type": "integer" },
+        "color": { "type": "string", "enum": ["w", "b"] },
+        "playerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "playerName": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "san": { "type": "string", "minLength": 1, "maxLength": 12 },
+        "from": { "type": "string", "pattern": "^[a-h][1-8]$", "maxLength": 2 },
+        "to": { "type": "string", "pattern": "^[a-h][1-8]$", "maxLength": 2 },
+        "promotion": { "type": "string", "maxLength": 1 },
+        "uci": { "type": "string", "minLength": 4, "maxLength": 5 },
+        "fenBefore": { "type": "string", "minLength": 15, "maxLength": 120 },
+        "fenAfter": { "type": "string", "minLength": 15, "maxLength": 120 },
+        "captured": { "type": "string", "maxLength": 1 },
+        "isCheck": { "type": "boolean" },
+        "isCheckmate": { "type": "boolean" },
+        "clockAfterMs": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ply",
+        "moveNumber",
+        "color",
+        "playerUid",
+        "playerName",
+        "san",
+        "from",
+        "to",
+        "promotion",
+        "uci",
+        "fenBefore",
+        "fenAfter",
+        "captured",
+        "isCheck",
+        "isCheckmate",
+        "clockAfterMs",
+        "createdAt"
+      ]
+    },
+    "RoomPresence": {
+      "title": "RoomPresence",
+      "description": "Lightweight online heartbeat for a single seated player in a chess room.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "seat": { "type": "string", "enum": ["w", "b"] },
+        "online": { "type": "boolean" },
+        "lastSeen": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "seat", "online", "lastSeen"]
+    },
+    "UserRoomRef": {
+      "title": "UserRoomRef",
+      "description": "Private index of a user's own active or recent online chess rooms for fast reconnection.",
+      "type": "object",
+      "properties": {
+        "roomCode": { "type": "string", "minLength": 6, "maxLength": 6, "pattern": "^[A-HJ-NP-Z2-9]{6}$" },
+        "seat": { "type": "string", "enum": ["w", "b", "pending"] },
+        "opponentName": { "type": "string", "maxLength": 24 },
+        "status": { "type": "string", "enum": ["waiting", "active", "finished", "abandoned"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["roomCode", "seat", "opponentName", "status", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/chessRooms/{roomId}": {
+      "schema": { "$ref": "#/entities/ChessRoom" },
+      "description": "Private online chess rooms keyed by 6-character invitation code."
+    },
+    "/chessRooms/{roomId}/moves/{moveId}": {
+      "schema": { "$ref": "#/entities/ChessMove" },
+      "description": "Append-only immutable move log keyed by ply number."
+    },
+    "/chessRooms/{roomId}/presence/{uid}": {
+      "schema": { "$ref": "#/entities/RoomPresence" },
+      "description": "Per-player online/offline heartbeat presence within a room."
+    },
+    "/users/{uid}/rooms/{roomId}": {
+      "schema": { "$ref": "#/entities/UserRoomRef" },
+      "description": "Owner-only private list of recent/active rooms for quick reconnection."
+    }
+  }
+}
